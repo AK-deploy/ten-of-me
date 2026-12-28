@@ -1,0 +1,7 @@
+// Zips a built folder for itch.io and checks what would stop it from running there.
+import { execFileSync } from 'child_process'; import { readdirSync, statSync, readFileSync, rmSync, existsSync } from 'fs'; import { join, relative, resolve } from 'path';
+const dir = resolve(process.argv[2] || 'dist'), out = resolve(process.argv[3] || 'game.zip'), files = []; (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(dir);
+const rel = files.map(f => relative(dir, f)), bad = []; if (!rel.includes('index.html')) bad.push('no index.html at the top');
+if (files.length > 1000) bad.push('over 1000 files'); for (const [i, f] of files.entries()) { if (statSync(f).size > 200e6) bad.push('over 200 MB: ' + rel[i]); if (rel[i].length > 240) bad.push('path too long: ' + rel[i]); if (/(^|\/)\.|\.map$/.test(rel[i])) bad.push('should not ship: ' + rel[i]);
+  if (/\.(html|js|css)$/.test(f)) { const t = readFileSync(f, 'utf8'); for (const m of t.matchAll(/(?:src|href)=["'](\/[^/"'][^"']*)/g)) bad.push(`absolute path ${m[1]} in ${rel[i]}`); if (/localhost|127\.0\.0\.1/.test(t)) bad.push('localhost in ' + rel[i]); if (/<(script|link)[^>]+https?:\/\//.test(t)) bad.push('loads from another site: ' + rel[i]); } }
+if (bad.length) { console.log('NOT PACKED\n' + bad.join('\n')); process.exit(1); } if (existsSync(out)) rmSync(out); execFileSync('zip', ['-qr9X', out, '.'], { cwd: dir }); console.log(out, files.length, 'files', (statSync(out).size / 1e6).toFixed(2), 'MB');

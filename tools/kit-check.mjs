@@ -1,0 +1,5 @@
+import { open } from './pw.mjs'; import { mkdirSync } from 'fs'; mkdirSync('shots', { recursive: true });
+const one = async size => { const x = await open({ size, url: 'http://127.0.0.1:8174/kit-test/' }), { p, finger, errs, w, h } = x; await p.waitForFunction(() => window.K, null, { timeout: 8000 }); await p.waitForTimeout(300); const q = { x: w / 2, y: h / 2 };
+  if (size !== 'desk') { await finger.down(q); await finger.up(); await p.waitForTimeout(60); await finger.drag(q, { x: q.x, y: q.y - 110 }, 120); await finger.down(q); await p.waitForTimeout(260); await finger.up(); } else { await p.mouse.click(q.x, q.y); await p.keyboard.press('Space'); }
+  await p.screenshot({ path: `shots/kit-${size}.png` }); const r = await p.evaluate(() => { const a = K.S.clock.t; K.S.advance(60); return { log: K.log, view: [K.S.view.w, Math.round(K.S.view.h), +K.S.view.scale.toFixed(3)], ran: +(K.S.clock.t - a).toFixed(1), tw: K.tw(), audio: K.A.running, left: K.P.list.filter(p => p.on).length }; }); console.log(size, JSON.stringify(r), errs); await x.b.close(); };
+await Promise.all(['itch', 'phone', 'small', 'desk'].map(one));
