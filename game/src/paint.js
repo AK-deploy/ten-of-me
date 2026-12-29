@@ -1,6 +1,7 @@
 // Everything painted by hand on the dolls. Drawn in the same units the dolls were sculpted in, y up.
 import * as THREE from 'three';
 const TAU = Math.PI * 2;
+let SC = 1; export const setScale = k => { SC = k; }; export const big = (w, h, f) => canvas(w * SC, h * SC, g => { g.scale(SC, SC); f(g, w, h); });
 export const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
 export const tex = (c, linear) => { const t = new THREE.CanvasTexture(c); t.colorSpace = linear ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 // a sheet covering x0..x1, y0..y1 of the doll; returns the texture and the mapping

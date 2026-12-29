@@ -118,6 +118,14 @@ def ten(): # ten heads, ten steps up
     for i,x in enumerate(up): b=i*2; [s.n(k,b,D-12+x+o,.8,86+i*4) for k,o in(('tb',0),('tp',12))]; s.n('tu',b,D-24+(0 if i%2==0 else 1),.8,96); s.n('hn',b+.5,D-12+x,.3,70+i*3); s.n('cl',b+1,D+x+4,.25,70+i*3); s.n('cl',b+1.5,D+x+1,.25,70+i*3); s.hit(dhol(.6+.035*i),b).hit(thom(.35),b+1).hit(nam(.25),b+.5).hit(nam(.25),b+1.5).hit(manj(.2+.03*i),b,pan=-.3)
     for i in range(4,10): [s.hit(ki(.12+.02*i),i*2+q,pan=.2) for q in(.25,.75,1.25,1.75)]
     [s.hit(nam(.4),18+q) for q in np.arange(0,2,.25)]; [s.n('st',0,D-24+x,9.8,52) for x in(0,7)]; [s.n('st',10,D-24+x,9.6,66) for x in(0,7,12,16)]; finl(s,[('tp',12,0),('tp',12,4),('tb',0,0),('tb',-12,7),('tu',-24,0),('hn',0,4)],v=118); land(s,1.15,1); return s
+def pyr(): # up the pyramid, a step a second, everybody hurrying after him
+    s=Song(); up=[0,4,7,9,12,14,16,19,21,23]
+    for i,x in enumerate(up):
+        b=i*2; s.n('cl',b,D+x,.8,86+i*3); s.n('cl',b+1,D+x+(3 if x%12 in(4,9,11) else 4),.35,80+i*2); s.n('cl',b+1.5,D+x+7-12*(x>14),.35,80+i*2); s.n('tu',b,D-24+[0,0,7,2,0,7,-5,0,2,7][i],.9,90+i*2); s.n('ba',b+1,D-24+[7,7,2,9,7,2,-1,7,9,-1][i],.8,74)
+        [s.n('gt',b+q,D-12+[0,0,7,9,0,7,7,0,2,7][i]+z,.35,64+i*2) for q in(.5,1.5) for z in(0,4 if i!=3 else 3,7)]; s.hit(thom(.5),b).hit(dhin(.35),b).hit(nam(.3),b+1,pan=.2).hit(ki(.18),b+.5,pan=.2).hit(ki(.18),b+1.5,pan=.2).hit(manj(.2+.02*i),b,pan=-.4)
+        if i>=4: s.n('fl',b+.5,D+12+x-(12 if x>16 else 0),.3,78+i*2); s.n('tp',b,D+x-12,.4,70+i*3)
+        if i>=7: [s.hit(nam(.16+.04*(i-7)),b+q,pan=.2) for q in np.arange(.25,2,.5)]
+    finl(s,[('cl',24,0),('tp',12,0),('tp',12,4),('fl',24,7),('tb',0,0),('tb',-12,7),('tu',-24,0),('hn',0,4)],v=114); land(s,1.1,1); return s
 def al():
     s=Song(); s.line('cl',TH,D,92); s.line('tp',[(b,x,l) for b,x,l in TH if b>=5],D,84); s.line('fl',[(b,x+12,l) for b,x,l in TH if b>=10],D,88); oom(s,[0,0,9,0],90); chop(s,[0,0,9,0],v=70); s.line('tb',[(5,0,.8),(7,-3,.8),(8,4,.8),(10,9-12,.8),(12,0,.8),(13,4,.8)],D-12,78)
     [tihai(s,i,b,96) for i,b in(('cl',D),('tp',D),('fl',D+12))]; tihai(s,'tb',D-12,90,((0,0,.5),(.5,-3,.5),(1,0,.45))); round5(s,0,3,.95,1); [s.hit(dhol(.5),c) for c in(0,2,5,7,10,12)]; [s.hit(dhin(.4),k+x).hit(dhol(.45),k+1) for k in(15.5,17,18.5) for x in(0,.5)]; [s.hit(ghun(.5),b) for b in np.arange(0,20,1)]; finl(s,[('cl',12,0),('tp',0,4),('tp',12,0),('fl',24,0),('tu',-24,0),('tb',-12,7),('hn',0,0),('gt',-12,0)],v=112); land(s,1.1,1); return s
@@ -128,7 +136,7 @@ def sting(kind):
         for i in range(kind): s.n('cl',i*.5,D+(7,9,12)[i],.4,96); s.n('tp',i*.5,D+(0,4,7)[i],.4,84); s.hit(dhin(.35),i*.5)
         s.n('cl',kind*.5,D+(9,12,16)[kind-1],1.2,102); s.n('tu',kind*.5,D-24,1,94); s.n('tp',kind*.5,D+(4,7,12)[kind-1],1.2,92); s.hit(manj(.4),kind*.5).hit(dhol(.4*kind/3+.2),kind*.5)
     return s
-ALL=dict(me=me,two=two,child=child,cats=cats,fly=fly,head=head,spark=spark,tray=tray,ghost=ghost,elephant=elephant,arms=arms,ten=ten,all=al,sting0=lambda:sting(0),sting1=lambda:sting(1),sting2=lambda:sting(2),sting3=lambda:sting(3))
+ALL=dict(me=me,two=two,child=child,cats=cats,fly=fly,head=head,spark=spark,tray=tray,ghost=ghost,elephant=elephant,arms=arms,ten=ten,pyr=pyr,all=al,sting0=lambda:sting(0),sting1=lambda:sting(1),sting2=lambda:sting(2),sting3=lambda:sting(3))
 PAN=dict(cl=-.15,clL=-.15,fl=.3,flL=.3,tu=0,tuL=0,tp=.35,tb=-.35,tbL=-.35,hn=-.4,gt=.2,st=0,ba=0,hnL=-.4); LV=dict(cl=1,clL=.95,fl=1,flL=.95,tu=1,tuL=1,tp=.62,tb=.7,tbL=.8,hn=.6,gt=.95,st=.6,ba=1.15,hnL=.6)
 def pluck(n,v,d): # a plucked string over a gourd: noise round a loop, a little buzz from the flat bridge
     f=440*2**((n-69)/12); N=SR/f; L_=int(N-.5); fr=N-.5-L_; ln=int(min(2.6,d+1.5)*SR); r=np.random.default_rng(n*7+v); ex=r.uniform(-1,1,L_+1); b=.35+.5*v/127; ex=np.convolve(ex,[b,1-b],'same'); k=max(1,int(L_*.17)); ex=ex-np.roll(ex,k); from scipy.signal import lfilter
