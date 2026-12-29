@@ -93,7 +93,7 @@ if want('cat'):
 def wheels(d,xs,z,r,cart,name='cart',y=.0):
     part(d,f'body.{name}',box((0,cart[1],0),(cart[0],.035,z-.02),.02),(-cart[0]-.05,cart[1]-.08,-z-.02),(cart[0]+.05,cart[1]+.08,z+.02),'wood',.018,900)
     for i,x in enumerate(xs): 
-        w=U(*[inter(cyl((0,0,s*z),r,.045,2,.015),lambda p: -np.minimum.reduce([length((p-V(r*.6*np.cos(a),r*.6*np.sin(a),0))[...,:2])-r*.17 for a in np.arange(0,6.2,1.2566)])) for s in(-1,1)]); part(d,f'wheel{i}.w',w,(-r-.03,-r-.03,-z-.08),(r+.03,r+.03,z+.08),'wheel',.0165,2600,pivot=(0,0,0)); OUT[-1]['at']=[x,r,0]
+        w=U(*[inter(cyl((0,0,s*z),r,.045,2,.015),lambda p: -np.minimum.reduce([length((p-V(r*.6*np.cos(a),r*.6*np.sin(a),0))[...,:2])-r*.17 for a in np.arange(0,6.2,1.2566)])) for s in(-1,1)]); part(d,f'wheel{i}.w',w,(-r-.03,-r-.03,-z-.08),(r+.03,r+.03,z+.08),'wheel',.0165,2600,pivot=(0,0,0)); OUT[-1]['at']=OUTL[-1]['at']=[x,r,0]
         part(d,f'wheel{i}.hub',U(*[sphere((0,0,s*(z+.045)),r*.22) for s in(-1,1)],cyl((0,0,0),.022,z,2)),(-r*.4,-r*.4,-z-.12),(r*.4,r*.4,z+.12),'gold',.014,900)
 if want('goat'):
     d='goat'; wheels(d,(-.42,.42),.26,.15,(.62,.19))

@@ -71,18 +71,22 @@ def mirror(a): return lambda p: a(np.concatenate([np.abs(p[...,:1]),p[...,1:]],-
 def half(ax,at,sgn=1): return lambda p: sgn*(p[...,ax]-at)
 def shell(a,t): return lambda p: np.abs(a(p))-t
 
-OUT=[]
+import os
+OUT=[]; OUTL=[]
 def part(doll,name,f,lo,hi,mat,cell=.02,tris=3000,pivot=(0,0,0),uv='flat'):
     lo,hi=V(*lo),V(*hi); n=np.ceil((hi-lo)/cell).astype(int)+1; ax=[lo[i]+np.arange(n[i])*cell for i in range(3)]; G=np.stack(np.meshgrid(*ax,indexing='ij'),-1)
     D=np.stack([f(G[i:i+1])[0] for i in range(n[0])]); 
     if D.min()>0: raise SystemExit(f'{doll}.{name}: nothing there')
     v,t,_,_=marching_cubes(D,0,spacing=(cell,)*3); v=v+lo; t=t[:,::-1]
-    if len(t)>tris: v,t=fs.simplify(v.astype(np.float32),t.astype(np.int32),target_reduction=1-tris/len(t))
-    v=np.asarray(v,float); e=cell*.6; N=np.stack([f(v+V(*d))-f(v-V(*d)) for d in ((e,0,0),(0,e,0),(0,0,e))],-1); N/=np.maximum(length(N)[:,None],1e-9)
-    fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); 
-    if (fn*N[t[:,0]]).sum()<0: t=t[:,::-1]
-    OUT.append(dict(doll=doll,name=name,mat=mat,uv=uv,pivot=list(pivot),v=v-V(*pivot),n=N,t=np.asarray(t))); print(f'{doll}.{name} {len(v)}v {len(t)}t',flush=True)
-def save(path):
+    for L,want in ((OUT,tris),(OUTL,max(120,int(tris*.24)))):
+        q,w=v,t
+        if len(w)>want: q,w=fs.simplify(v.astype(np.float32),t.astype(np.int32),target_reduction=1-want/len(t))
+        q=np.asarray(q,float); w=np.asarray(w); e=cell*.6; N=np.stack([f(q+V(*d))-f(q-V(*d)) for d in ((e,0,0),(0,e,0),(0,0,e))],-1); N/=np.maximum(length(N)[:,None],1e-9)
+        fn=np.cross(q[w[:,1]]-q[w[:,0]],q[w[:,2]]-q[w[:,0]])
+        if (fn*N[w[:,0]]).sum()<0: w=w[:,::-1]
+        L.append(dict(doll=doll,name=name,mat=mat,uv=uv,pivot=list(pivot),v=q-V(*pivot),n=N,t=w))
+def save(path): save1(path,OUT); save1(path.replace('c_','l_'),OUTL)
+def save1(path,OUT):
     B=bytearray(); M=[]
     for o in OUT:
         lo=o['v'].min(0); hi=o['v'].max(0); q=np.round((o['v']-lo)/np.maximum(hi-lo,1e-9)*65535).astype('<u2'); nn=np.round(o['n']*127).astype('i1'); t=o['t'].astype('<u2'); assert len(q)<65536

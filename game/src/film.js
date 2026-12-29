@@ -10,7 +10,7 @@ export function createFilm(renderer, w = 540, h = 960) {
     void main(){ vec4 c=texture2D(lit,v); vec2 d=(v-spot.xy)*vec2(asp,1.); float s=mix(1.-smoothstep(spot.z*.55,spot.z*1.15,length(d)), min(1.,dot(c.rgb,vec3(1.))*.5), spot.w); gl_FragColor=vec4(c.rgb*dt, c.a*s*dt); }`,
     { lit: { value: lit.texture }, dt: { value: 0 }, spot: { value: new THREE.Vector4(.5, .5, .1, 0) }, asp: { value: w / h } },
     { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor });
-  const show = pass(`varying vec2 v; uniform sampler2D lit,moon,film,backdrop,brush,mount; uniform float on,t,k,paint,expose,latent,flash,card,vh; uniform vec2 px;
+  const show = pass(`varying vec2 v; uniform sampler2D lit,moon,film,backdrop,brush,mount; uniform float on,t,k,paint,expose,latent,flash,card,vh; uniform vec2 px; uniform vec4 spot;
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
     vec3 dens(vec3 e){ return 1.-exp(-e*k); }
@@ -24,6 +24,8 @@ export function createFilm(renderer, w = 540, h = 960) {
       vec3 silver=mix(vec3(.0045,.0032,.0036),vec3(1.,.95,.86),s);
       vec3 L=texture2D(lit,q).rgb*on, live=1.-exp(-L*1.35), m=texture2D(moon,q).rgb;
       vec3 room=silver*latent*(1.-live*.5)+live*vec3(1.,.9,.72)+m*vec3(.46,.6,.95)*(1.-clamp(s*1.6,0.,1.));
+      vec2 sd=(q-spot.xy)*vec2(720./vh,1.); float sg=1.-smoothstep(spot.z*.2,spot.z*1.25,length(sd)); float mote=smoothstep(.93,1.,n(q*vec2(46.,46.*vh/720.)+vec2(t*.35,-t*.5)))*1.2+smoothstep(.95,1.,n(q*vec2(90.,90.*vh/720.)+vec2(-t*.5,-t*.8)));
+      room+=vec3(1.,.72,.36)*on*sg*(.022+.16*mote);
       float a=1.-exp(-f.a*3.6); float sh=1.-exp(-texture2D(film,q+vec2(-.022,.014)).a*2.); vec3 bd=texture2D(backdrop,clamp(bq,0.,1.)).rgb; bd=pow(bd,vec3(2.2)); bd*=1.-.42*sh*(1.-a);
       vec3 col=dens(e*1.2); col=mix(vec3(ortho(col)),col,1.22); vec3 painted=mix(bd,col*1.05,a); painted+=col*(1.-a)*.8;
       vec3 paper=mix(vec3(.30,.235,.165),vec3(1.,.95,.84),n(q*vec2(6.,9.))*.06); paper=mix(paper*.62,silver*vec3(1.02,.98,.9),a); paper+=silver*(1.-a)*.6;
@@ -31,10 +33,10 @@ export function createFilm(renderer, w = 540, h = 960) {
       vec3 c=mix(room,print,expose); float gr=h(v*vec2(911.,1523.)+fract(t)*17.)-.5; c+=gr*(.006+.05*ortho(c))*(1.-expose*.4); vec2 w=v-.5; c*=1.-dot(w,w)*.7*(1.-expose);
       if(card>0.){ vec2 M=vec2(360.,576.)+(P-C)*(.74/S); vec4 mt=texture2D(mount,vec2(M.x/720.,1.-M.y/1280.)); if(M.y<0.||M.y>1280.||M.x<0.||M.x>720.) mt=vec4(.012,.006,.005,1.); else mt.rgb=pow(mt.rgb,vec3(2.2)); vec2 ew=(P-C)/vec2(250.,400.); c=mix(c*(1.-expose*.18*smoothstep(.75,1.05,max(abs(ew.x),abs(ew.y)))),mt.rgb,mt.a*smoothstep(0.,.55,card)); }
       c+=flash*vec3(1.,.93,.8); gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`,
-    { lit: { value: lit.texture }, moon: { value: moon.texture }, film: { value: film.texture }, backdrop: { value: null }, brush: { value: null }, mount: { value: null }, on: { value: 0 }, t: { value: 0 }, k: { value: 1.35 }, paint: { value: 0 }, expose: { value: 0 }, latent: { value: .6 }, flash: { value: 0 }, card: { value: 0 }, vh: { value: 1280 }, px: { value: new THREE.Vector2(1 / w, 1 / h) } });
+    { lit: { value: lit.texture }, moon: { value: moon.texture }, film: { value: film.texture }, backdrop: { value: null }, brush: { value: null }, mount: { value: null }, on: { value: 0 }, t: { value: 0 }, k: { value: 1.35 }, paint: { value: 0 }, expose: { value: 0 }, latent: { value: .6 }, flash: { value: 0 }, card: { value: 0 }, vh: { value: 1280 }, spot: add.u.spot, px: { value: new THREE.Vector2(1 / w, 1 / h) } });
   const clear = new THREE.Color(0);
   let H = h, printRT = null;
-  return { lit, moon, film, show: show.u, spot: add.u.spot.value,
+  return { lit, moon, film, show: show.u, lighter(q) { for (const t of [lit, moon]) { t.samples = q > 1 ? 0 : 2; t.dispose(); t.setSize(Math.round(w * (q > 1 ? .7 : 1)), Math.round(H * (q > 1 ? .7 : 1))); } }, spot: add.u.spot.value,
     resize(vh) { const nh = Math.round(w * vh / 720); show.u.vh.value = vh; if (nh === H) return; H = nh; for (const t of [lit, moon, film]) t.setSize(w, nh); show.u.px.value.set(1 / w, 1 / nh); add.u.asp.value = w / nh; },
     clear() { renderer.setRenderTarget(film); renderer.setClearColor(clear, 0); renderer.clear(); renderer.setRenderTarget(null); },
     // the scene lit by the lamp only, then by the moon only
