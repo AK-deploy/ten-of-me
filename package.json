@@ -1,1 +1,1 @@
-{"name":"slapjam-4","private":true,"type":"module","dependencies":{"@fontsource/rozha-one":"^6.0.0","@fontsource/yatra-one":"^6.0.0","esbuild":"^0.28.2","three":"^0.188.0"}}
+{"name":"ten-of-me","private":true,"type":"module","dependencies":{"@fontsource/rozha-one":"^6.0.0","esbuild":"^0.28.2","three":"^0.188.0"}}

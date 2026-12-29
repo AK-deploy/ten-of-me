@@ -3,3 +3,5 @@ shots/
 dist/
 *.zip
 game/out/
+notes/
+__pycache__/
