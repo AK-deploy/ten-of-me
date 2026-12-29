@@ -1,0 +1,5 @@
+// first picture, first minute: what do ordinary careless first tries get? exact clock, lamp placed directly
+import { open } from './pw.mjs';
+const H = { quick: [.13, .25, .42, 5.4], loose: [.2, .2, .55, 5.4], slow: [.13, .25, .45, 9], short: [.12, .25, .35, 3], face: [.1, .25, .15, 4], sweep: [0, .2, .55, 6], corner: [.04, .85, .1, 4] };
+const { b, p } = await open({ size: 'itch', dpr: 1 }); await p.waitForFunction(() => window.G && G.st.phase === 'ready', null, { timeout: 25000 });
+const r = await p.evaluate(H => Object.entries(H).map(([n, [w, y0, dy, T]]) => { G.load(0); G.shell.advance(.8); G.begin(); while (G.st.phase === 'expose') { const u = G.st.t / T; G.aim.x = .5 + w * Math.sin(G.st.t * 8.9); G.aim.y = y0 + dy * Math.min(1, u); G.aim.on = u < 1; G.shell.advance(1 / 60); } const S = G.st.s.S; return n.padEnd(7) + ' lit ' + JSON.stringify(S.of('raja').map(f => +S.share(f).toFixed(2))) + ' face ' + S.of('raja').map(f => S.get(f, 'face').toFixed(2)) + '  flowers ' + G.st.res.n + '  ' + G.st.res.cap; }), H); console.log(r.join('\n')); await b.close();

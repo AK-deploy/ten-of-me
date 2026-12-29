@@ -9,7 +9,7 @@ const mesh = (g, m, ...p) => { const o = new THREE.Mesh(g, m); o.position.set(..
 export const PLATES = [
   { id: 'me', say: 'Paint me with light.', hint: 'Light all of him.', back: 'palace', cam: [8.4, 1.5, 1.32], one: 'Raja',
     set(s) { s.raja = s.add('raja', { x: 0 }); }, cues: [[3.2, s => s.raja.push(.9)], [6.6, s => s.raja.push(-.9)]],
-    want: s => s.S.whole('raja').length >= 1, solve: (s, t) => over(s.raja, t, .1, 8.5, [1, 0, 1, 2, 3, 5, 4, 2]), cap: { ok: 'The Raja, once' } },
+    want: s => s.S.whole('raja', .5).length >= 1, solve: (s, t) => over(s.raja, t, .1, 8.5, [1, 0, 1, 2, 3, 5, 4, 2]), cap: { ok: 'The Raja, once' } },
   { id: 'two', reh: 'lamp', say: 'Two of me!', hint: 'Once on each side.', back: 'balcony', cam: [10.2, 1.55, 1.38],
     set(s) { s.raja = s.add('raja', { x: -.76 }); }, cues: [[4.4, s => s.raja.walk(.76, 1.75)]],
     want: s => s.S.whole('raja').length >= 2, part: s => s.S.faces('raja').length / 2, solve: (s, t) => first(over(s.raja, t, .1, 4.1), over(s.raja, t, 5.9, 9.8)), cap: { ok: 'The Raja, with the Raja', no: 'Only one Raja' } },
