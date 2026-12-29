@@ -1,4 +1,4 @@
-# outlines of the shapes from tools/marks.mjs, as one path per picture, on the 720 x 1280 stage
+# outlines of the shapes from tools/marks.mjs, one per thing to light: [path, doll, [[point, x, y] ...]], on the 720 x 1280 stage
 import glob,json,re,numpy as np; from PIL import Image; from skimage import measure; from scipy import ndimage as nd
 O={}
 for f in sorted(glob.glob('shots/marks/*.png'),key=lambda f:(f.split('/')[-1].rsplit('-',1)[0],int(re.search(r'-(\d+)\.png',f)[1]))):
@@ -6,5 +6,5 @@ for f in sorted(glob.glob('shots/marks/*.png'),key=lambda f:(f.split('/')[-1].rs
     for c in measure.find_contours(a,.5):
         if len(c)<90: continue
         c=measure.approximate_polygon(c,.7); d+='M'+'L'.join(f'{(x-2)*k:.0f} {(y-2)*k:.0f}' for y,x in c)
-    O[id]=O.get(id,'')+d
-json.dump(O,open('game/src/marks.json','w'),separators=(',',':')); print({k:len(v) for k,v in O.items()})
+    n,q=json.load(open(f[:-3]+'json')); O.setdefault(id,[]).append([d,n,q])
+json.dump(O,open('game/src/marks.json','w'),separators=(',',':')); print({k:[len(m[2]) for m in v] for k,v in O.items()})
