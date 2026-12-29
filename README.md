@@ -13,6 +13,7 @@ Made for [Slapjam #4](https://itch.io/jam/slapjam-ai-4), theme **10 Seconds**, b
 Every picture is one ten-second exposure. He holds his own head, flies without his goat, stands on his wife's tray, grows ten heads and climbs on his own shoulders. In the last one you are in the picture too.
 
 - Before you touch, the lights are up and the dolls run through their ten seconds once, fast.
+- Chalk outlines show what to light. An outline glows while the doll is standing in it.
 - Touch, and the lights go down. Colour is where the lamp is now, silver is what the plate already holds, and the big number on the wall is the time left.
 - Three marigolds: the picture is right, it is sharp, it is complete.
 
